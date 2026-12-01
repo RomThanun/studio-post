@@ -1,0 +1,26 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Local uploads (dev fallback)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Env files (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# Debug & OS
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,522 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode switching (.dark on <html>) in Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   Studio Post Design System — Modern Dark (#111318) & Crisp Light (#F8FAFC)
+   Indigo-Purple Primary Brand Accent + Glossy Colored Icon Badges
+   All component classes live in @layer components so Tailwind v4 utility
+   overrides (pl-10, pr-11, py-2, w-52, h-11, etc.) ALWAYS take precedence.
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+  --font-sans: 'Plus Jakarta Sans', 'Kantumruy Pro', system-ui, -apple-system, sans-serif;
+
+  /* Light Mode Surfaces */
+  --cp-canvas: #F8FAFC;
+  --cp-surface: #FFFFFF;
+  --cp-surface-subtle: #F1F5F9;
+  --cp-surface-muted: #F8FAFC;
+  --cp-header-bg: rgba(255, 255, 255, 0.88);
+
+  /* Controls */
+  --cp-control-bg: #FFFFFF;
+  --cp-control-hover: #F1F5F9;
+  --cp-input-bg: #F8FAFC;
+  --cp-input-focus-bg: #FFFFFF;
+
+  /* Borders */
+  --cp-border: #E2E8F0;
+  --cp-border-subtle: #F1F5F9;
+  --cp-border-hover: #CBD5E1;
+
+  /* Typography */
+  --cp-text: #0F172A;
+  --cp-text-secondary: #475569;
+  --cp-text-muted: #64748B;
+
+  /* Brand Indigo-Purple Accent */
+  --cp-primary: #6366F1;
+  --cp-primary-hover: #4F46E5;
+  --cp-primary-soft: #EEF2FF;
+  --cp-primary-soft-border: #C7D2FE;
+  --cp-primary-soft-text: #4338CA;
+
+  --cp-indigo: #7C3AED;
+  --cp-indigo-hover: #6D28D9;
+  --cp-indigo-soft: #F5F3FF;
+  --cp-indigo-soft-border: #DDD6FE;
+  --cp-indigo-soft-text: #5B21B6;
+
+  --cp-emerald-soft: #ECFDF5;
+  --cp-emerald-border: #A7F3D0;
+  --cp-emerald-text: #047857;
+  --cp-emerald-hover: #D1FAE5;
+
+  --cp-amber-soft: #FFFBEB;
+  --cp-amber-border: #FDE68A;
+  --cp-amber-text: #B45309;
+  --cp-amber-hover: #FEF3C7;
+
+  --cp-rose-soft: #FFF1F2;
+  --cp-rose-border: #FECDD3;
+  --cp-rose-text: #BE123C;
+  --cp-rose-hover: #FFE4E6;
+
+  --cp-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --cp-focus-ring: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Studio Post Signature Dark Mode (#111318 canvas, #181B26 cards, #242838 borders) */
+  --cp-canvas: #111318;
+  --cp-surface: #181B26;
+  --cp-surface-subtle: #1F2333;
+  --cp-surface-muted: #141722;
+  --cp-header-bg: rgba(24, 27, 38, 0.88);
+
+  /* Controls */
+  --cp-control-bg: #1F2333;
+  --cp-control-hover: #272C40;
+  --cp-input-bg: #131620;
+  --cp-input-focus-bg: #181C29;
+
+  /* Borders */
+  --cp-border: #242838;
+  --cp-border-subtle: #1D2130;
+  --cp-border-hover: #353B54;
+
+  /* Typography */
+  --cp-text: #F8FAFC;
+  --cp-text-secondary: #CBD5E1;
+  --cp-text-muted: #8B93A7;
+
+  /* Brand Indigo-Purple Accent */
+  --cp-primary: #6366F1;
+  --cp-primary-hover: #818CF8;
+  --cp-primary-soft: rgba(99, 102, 241, 0.16);
+  --cp-primary-soft-border: rgba(129, 140, 248, 0.34);
+  --cp-primary-soft-text: #A5B4FC;
+
+  --cp-indigo: #8B5CF6;
+  --cp-indigo-hover: #7C3AED;
+  --cp-indigo-soft: rgba(139, 92, 246, 0.15);
+  --cp-indigo-soft-border: rgba(167, 139, 250, 0.32);
+  --cp-indigo-soft-text: #C4B5FD;
+
+  --cp-emerald-soft: rgba(16, 185, 129, 0.14);
+  --cp-emerald-border: rgba(52, 211, 153, 0.28);
+  --cp-emerald-text: #6EE7B7;
+  --cp-emerald-hover: rgba(16, 185, 129, 0.22);
+
+  --cp-amber-soft: rgba(245, 158, 11, 0.14);
+  --cp-amber-border: rgba(251, 191, 36, 0.28);
+  --cp-amber-text: #FCD34D;
+  --cp-amber-hover: rgba(245, 158, 11, 0.22);
+
+  --cp-rose-soft: rgba(244, 63, 94, 0.15);
+  --cp-rose-border: rgba(251, 113, 133, 0.30);
+  --cp-rose-text: #FDA4AF;
+  --cp-rose-hover: rgba(244, 63, 94, 0.24);
+
+  --cp-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 4px 18px rgba(0, 0, 0, 0.32);
+  --cp-focus-ring: 0 0 0 3px rgba(99, 102, 241, 0.30);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--cp-canvas);
+    color: var(--cp-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.65;
+  }
+
+  button:focus,
+  a:focus,
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    box-shadow: var(--cp-focus-ring);
+  }
+}
+
+@layer components {
+  /* Surfaces */
+  .cp-card {
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    box-shadow: var(--cp-card-shadow);
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .cp-surface-subtle {
+    background-color: var(--cp-surface-muted);
+    border: 1px solid var(--cp-border);
+  }
+
+  .cp-heading {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--cp-text);
+  }
+
+  /* Form Inputs (layered so pl-10, pl-11, pr-11, py-2, w-auto, etc. always work) */
+  .cp-input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--cp-border);
+    background-color: var(--cp-input-bg);
+    color: var(--cp-text);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .cp-input::placeholder {
+    color: var(--cp-text-muted);
+  }
+
+  .cp-input:hover:not(:disabled) {
+    border-color: var(--cp-border-hover);
+  }
+
+  .cp-input:focus {
+    border-color: var(--cp-primary);
+    background-color: var(--cp-input-focus-bg);
+    box-shadow: var(--cp-focus-ring);
+  }
+
+  .cp-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Vibrant Indigo-Purple Gradient Primary CTA */
+  .cp-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    border-radius: 0.75rem;
+    background-image: linear-gradient(135deg, #6366F1 0%, #7C3AED 100%);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: filter 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .cp-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38);
+  }
+
+  .cp-btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .cp-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Facebook Official Blue CTA */
+  .cp-btn-facebook {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    border-radius: 0.75rem;
+    background-color: #1877F2;
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 2px 10px rgba(24, 119, 242, 0.30);
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
+
+  .cp-btn-facebook:hover:not(:disabled) {
+    background-color: #166FE5;
+    transform: translateY(-1px);
+  }
+
+  .cp-btn-indigo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    border-radius: 0.75rem;
+    background-image: linear-gradient(135deg, #4F46E5 0%, #6D28D9 100%);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 2px 10px rgba(79, 70, 229, 0.28);
+    transition: filter 150ms ease, transform 150ms ease;
+  }
+
+  .cp-btn-indigo:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .cp-btn-indigo:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .cp-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    border-radius: 0.75rem;
+    border: 1px solid var(--cp-border);
+    background-color: var(--cp-control-bg);
+    color: var(--cp-text);
+    font-weight: 600;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .cp-btn-secondary:hover:not(:disabled) {
+    background-color: var(--cp-control-hover);
+    border-color: var(--cp-border-hover);
+    color: var(--cp-text);
+  }
+
+  .cp-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Uniform Topbar Control (36px default, overridable by utilities) */
+  .cp-header-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.425rem;
+    cursor: pointer;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--cp-border);
+    background-color: var(--cp-control-bg);
+    color: var(--cp-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .cp-header-control:hover {
+    background-color: var(--cp-control-hover);
+    border-color: var(--cp-border-hover);
+    color: var(--cp-text);
+  }
+
+  /* Semantic Soft Action Buttons */
+  .cp-btn-soft-rose {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    cursor: pointer;
+    border-radius: 0.625rem;
+    border: 1px solid var(--cp-rose-border);
+    background-color: var(--cp-rose-soft);
+    color: var(--cp-rose-text);
+    font-weight: 600;
+    transition: background-color 150ms ease;
+  }
+
+  .cp-btn-soft-rose:hover:not(:disabled) {
+    background-color: var(--cp-rose-hover);
+  }
+
+  .cp-btn-soft-rose:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .cp-btn-soft-amber {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    cursor: pointer;
+    border-radius: 0.625rem;
+    border: 1px solid var(--cp-amber-border);
+    background-color: var(--cp-amber-soft);
+    color: var(--cp-amber-text);
+    font-weight: 600;
+    transition: background-color 150ms ease;
+  }
+
+  .cp-btn-soft-amber:hover:not(:disabled) {
+    background-color: var(--cp-amber-hover);
+  }
+
+  .cp-btn-soft-emerald {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    cursor: pointer;
+    border-radius: 0.625rem;
+    border: 1px solid var(--cp-emerald-border);
+    background-color: var(--cp-emerald-soft);
+    color: var(--cp-emerald-text);
+    font-weight: 600;
+    transition: background-color 150ms ease;
+  }
+
+  .cp-btn-soft-emerald:hover:not(:disabled) {
+    background-color: var(--cp-emerald-hover);
+  }
+
+  /* Glossy Colored Icon Badges */
+  .cp-icon-purple {
+    background-image: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .cp-icon-blue {
+    background-image: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .cp-icon-pink {
+    background-image: linear-gradient(135deg, #EC4899 0%, #E11D48 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .cp-icon-emerald {
+    background-image: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .cp-icon-amber {
+    background-image: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .cp-icon-red {
+    background-image: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .cp-icon-facebook {
+    background: #1877F2;
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(24, 119, 242, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  /* Segmented Switcher */
+  .cp-segmented {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.75rem;
+    background-color: var(--cp-surface-subtle);
+    border: 1px solid var(--cp-border);
+    padding: 0.25rem;
+  }
+
+  .cp-segmented-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cp-text-secondary);
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .cp-segmented-item:hover {
+    color: var(--cp-text);
+  }
+
+  .cp-segmented-item[data-active="true"] {
+    background-color: var(--cp-surface);
+    color: var(--cp-text);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
+  }
+
+  .dark .cp-segmented-item[data-active="true"] {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Semantic Status Badges */
+  .cp-badge-blue {
+    border: 1px solid var(--cp-primary-soft-border);
+    background-color: var(--cp-primary-soft);
+    color: var(--cp-primary-soft-text);
+  }
+
+  .cp-badge-indigo {
+    border: 1px solid var(--cp-indigo-soft-border);
+    background-color: var(--cp-indigo-soft);
+    color: var(--cp-indigo-soft-text);
+  }
+
+  .cp-badge-emerald {
+    border: 1px solid var(--cp-emerald-border);
+    background-color: var(--cp-emerald-soft);
+    color: var(--cp-emerald-text);
+  }
+
+  .cp-badge-amber {
+    border: 1px solid var(--cp-amber-border);
+    background-color: var(--cp-amber-soft);
+    color: var(--cp-amber-text);
+  }
+
+  .cp-badge-rose {
+    border: 1px solid var(--cp-rose-border);
+    background-color: var(--cp-rose-soft);
+    color: var(--cp-rose-text);
+  }
+
+  .cp-badge-neutral {
+    border: 1px solid var(--cp-border);
+    background-color: var(--cp-surface-subtle);
+    color: var(--cp-text-secondary);
+  }
+
+  .cp-animate-in {
+    animation: cpFadeSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@keyframes cpFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
