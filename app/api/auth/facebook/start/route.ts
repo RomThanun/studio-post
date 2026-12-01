@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateSecureToken } from '@/lib/security/crypto';
 import { attachOAuthStateCookie, getAuthenticatedSession } from '@/lib/security/auth';
-import { getServerEnv } from '@/lib/security/env';
 import {
   buildFacebookOAuthUrl,
   isMetaConfigured,
@@ -17,8 +16,7 @@ export const runtime = 'nodejs';
  * 3. Redirects to Meta OAuth 2.0 dialog with official Page management scopes.
  */
 export async function GET(req: NextRequest): Promise<NextResponse> {
-  const env = getServerEnv();
-  const baseUrl = env.appUrl || req.nextUrl.origin;
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, '') || req.nextUrl.origin;
 
   const session = await getAuthenticatedSession();
   if (!session) {

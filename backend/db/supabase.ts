@@ -28,11 +28,20 @@ export function getSupabaseAdminClient(): SupabaseClient | null {
   return cachedAdminClient;
 }
 
+export interface SupabaseAuthStorageAdapter {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+  removeItem: (key: string) => void;
+}
+
 /**
  * Server-side Supabase Auth client using NEXT_PUBLIC_SUPABASE_ANON_KEY
- * for Email/Password login, sign-up, Google OAuth, and signOut.
+ * for Email/Password login, sign-up, Google OAuth (PKCE), and signOut.
  */
-export function createSupabaseAuthClient(accessToken?: string | null): SupabaseClient | null {
+export function createSupabaseAuthClient(
+  accessToken?: string | null,
+  options?: { storage?: SupabaseAuthStorageAdapter; flowType?: 'pkce' | 'implicit' }
+): SupabaseClient | null {
   const env = getServerEnv();
   if (
     !env.supabaseUrl ||
@@ -45,9 +54,11 @@ export function createSupabaseAuthClient(accessToken?: string | null): SupabaseC
 
   return createClient(env.supabaseUrl, env.supabaseAnonKey, {
     auth: {
-      persistSession: false,
+      persistSession: Boolean(options?.storage),
       autoRefreshToken: false,
       detectSessionInUrl: false,
+      ...(options?.flowType ? { flowType: options.flowType } : {}),
+      ...(options?.storage ? { storage: options.storage } : {}),
     },
     ...(accessToken
       ? {

@@ -6,7 +6,6 @@ import {
   OAUTH_STATE_COOKIE_NAME,
 } from '@/lib/security/auth';
 import { encryptToken, safeEqual } from '@/lib/security/crypto';
-import { getServerEnv } from '@/lib/security/env';
 import { getClientIp } from '@/lib/security/middleware';
 import {
   exchangeCodeForShortLivedToken,
@@ -34,8 +33,7 @@ export const runtime = 'nodejs';
  * 5. Encrypts User & Page tokens with AES-256-GCM before storing in PostgreSQL.
  */
 export async function GET(req: NextRequest): Promise<NextResponse> {
-  const env = getServerEnv();
-  const baseUrl = env.appUrl || req.nextUrl.origin;
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, '') || req.nextUrl.origin;
   const ip = getClientIp(req);
   const { searchParams } = new URL(req.url);
 

@@ -27,6 +27,7 @@ import { executePostPublish } from '@/backend/services/publisher';
 import { processIncomingCommentEvent } from '@/backend/services/comment-processor';
 import { toPublicMetaConnection, toPublicPage } from '@/backend/db/types';
 import { POST as cronPublishPost } from '@/app/api/cron/publish-scheduled/route';
+import { GET as googleOAuthStart } from '@/app/api/auth/google/route';
 
 describe('Real Auth, Tenant Isolation & All-Pages Backend Workflows', () => {
   beforeEach(() => {
@@ -286,6 +287,35 @@ describe('Real Auth, Tenant Isolation & All-Pages Backend Workflows', () => {
       } else {
         process.env.CRON_SECRET = prevSecret;
       }
+    }
+  });
+
+  it('never crashes with 500 on Vercel production without env vars and preserves live origin on /api/auth/google', async () => {
+    const prevEnv = process.env.NODE_ENV;
+    const prevSession = process.env.SESSION_SECRET;
+    const prevKey = process.env.TOKEN_ENCRYPTION_KEY;
+    const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+    try {
+      (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+      delete process.env.SESSION_SECRET;
+      delete process.env.TOKEN_ENCRYPTION_KEY;
+      delete process.env.NEXT_PUBLIC_APP_URL;
+
+      const req = new NextRequest('https://studio-post-z1wh.vercel.app/api/auth/google?next=%2F');
+      const res = await googleOAuthStart(req);
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe(
+        'https://studio-post-z1wh.vercel.app/login?error=google_not_configured'
+      );
+    } finally {
+      (process.env as Record<string, string | undefined>).NODE_ENV = prevEnv;
+      if (prevSession === undefined) delete process.env.SESSION_SECRET;
+      else process.env.SESSION_SECRET = prevSession;
+      if (prevKey === undefined) delete process.env.TOKEN_ENCRYPTION_KEY;
+      else process.env.TOKEN_ENCRYPTION_KEY = prevKey;
+      if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+      else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl;
     }
   });
 });

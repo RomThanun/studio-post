@@ -10,6 +10,7 @@ if (typeof window !== 'undefined') {
 
 export const SESSION_COOKIE_NAME = 'cp_session';
 export const SB_ACCESS_COOKIE_NAME = 'cp_sb_access';
+export const SB_PKCE_COOKIE_NAME = 'cp_sb_pkce';
 export const OAUTH_STATE_COOKIE_NAME = 'cp_fb_oauth_state';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 const TG_SESSION_TTL_SECONDS = 60 * 60 * 6; // 6 hours scoped Telegram session
