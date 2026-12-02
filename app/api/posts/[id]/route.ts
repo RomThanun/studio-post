@@ -10,7 +10,7 @@ import {
   updatePostFields,
 } from '@/backend/db/repository';
 import { decryptToken } from '@/lib/security/crypto';
-import { deleteFacebookPost, isMetaConfigured } from '@/backend/services/meta-graph';
+import { deleteFacebookPost } from '@/backend/services/meta-graph';
 import { recordAuditLog } from '@/backend/services/audit';
 
 export const runtime = 'nodejs';
@@ -161,28 +161,26 @@ export async function DELETE(
   }
 
   let deletedOnFacebook = 0;
-  if (isMetaConfigured()) {
-    for (const target of existing.targets) {
-      if (!target.external_post_id) continue;
-      const page = await getPageForUser(auth.session.sub, target.page_id);
-      if (!page?.page_token_enc || !page.token_iv || !page.token_tag) continue;
-      try {
-        const pageAccessToken = decryptToken(
-          {
-            ciphertext: page.page_token_enc,
-            iv: page.token_iv,
-            tag: page.token_tag,
-          },
-          { aad: page.id }
-        );
-        await deleteFacebookPost({
-          externalPostId: target.external_post_id,
-          pageAccessToken,
-        });
-        deletedOnFacebook += 1;
-      } catch {
-        // Proceed with removing local record even if post was already removed on Facebook
-      }
+  for (const target of existing.targets) {
+    if (!target.external_post_id) continue;
+    const page = await getPageForUser(auth.session.sub, target.page_id);
+    if (!page?.page_token_enc || !page.token_iv || !page.token_tag) continue;
+    try {
+      const pageAccessToken = decryptToken(
+        {
+          ciphertext: page.page_token_enc,
+          iv: page.token_iv,
+          tag: page.token_tag,
+        },
+        { aad: page.id }
+      );
+      await deleteFacebookPost({
+        externalPostId: target.external_post_id,
+        pageAccessToken,
+      });
+      deletedOnFacebook += 1;
+    } catch {
+      // Proceed with removing local record even if post was already removed on Facebook
     }
   }
 

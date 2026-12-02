@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   CheckCircle2,
   ChevronDown,
@@ -300,6 +301,14 @@ export function AutoReplyManager() {
     e.preventDefault();
     setNotice(null);
 
+    if (!editingRuleId && !pageId) {
+      setNotice({
+        type: 'error',
+        text: 'សូមភ្ជាប់ Facebook Page ជាមុនសិន · Please connect a Facebook Page first.',
+      });
+      return;
+    }
+
     let apiMatchType: RuleMatchType = 'keyword_contains';
     let finalKeywords: string[] = [];
 
@@ -550,6 +559,23 @@ export function AutoReplyManager() {
         </div>
       )}
 
+      {pages.length === 0 && (
+        <div className="cp-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-xs text-[var(--cp-text-secondary)]">
+            <strong className="text-[var(--cp-text)]">
+              មិនទាន់មាន Facebook Page ភ្ជាប់នៅឡើយទេ · No Facebook Pages connected yet.
+            </strong>{' '}
+            សូមភ្ជាប់គណនី Facebook ជាមុនសិន ដើម្បីបង្កើតច្បាប់ Auto-Reply និងសាកល្បងឆ្លើយ Comment។
+          </div>
+          <Link
+            href="/accounts/connect"
+            className="cp-btn-facebook min-h-[38px] shrink-0 px-4 py-1.5 text-xs"
+          >
+            <span>ភ្ជាប់ Facebook ឥឡូវនេះ →</span>
+          </Link>
+        </div>
+      )}
+
       {tab === 'rules' ? (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* LEFT COLUMN: Compact Create Rule Form + Collapsible Spam Shield */}
@@ -607,15 +633,19 @@ export function AutoReplyManager() {
                     </label>
                     <select
                       value={pageId}
-                      disabled={Boolean(editingRuleId)}
+                      disabled={Boolean(editingRuleId) || pages.length === 0}
                       onChange={(e) => handleSelectPage(e.target.value)}
                       className="cp-input py-2"
                     >
-                      {pages.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
+                      {pages.length === 0 ? (
+                        <option value="">មិនទាន់មាន Page ភ្ជាប់ · No Pages yet</option>
+                      ) : (
+                        pages.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))
+                      )}
                     </select>
                   </div>
 
@@ -843,7 +873,7 @@ export function AutoReplyManager() {
 
                 <button
                   type="submit"
-                  disabled={savingRule}
+                  disabled={savingRule || (!editingRuleId && !pageId)}
                   className="cp-btn-primary min-h-[44px] w-full cursor-pointer px-4 py-2.5 text-sm"
                 >
                   {savingRule ? (
@@ -961,7 +991,7 @@ export function AutoReplyManager() {
 
                   <button
                     type="button"
-                    disabled={savingProtection}
+                    disabled={savingProtection || !pageId}
                     onClick={saveAntiSpamSettings}
                     className="cp-btn-secondary min-h-[42px] w-full cursor-pointer px-4 py-2 text-xs"
                   >
@@ -1218,7 +1248,7 @@ export function AutoReplyManager() {
                   />
                   <button
                     type="button"
-                    disabled={simulating || !testCommentText.trim()}
+                    disabled={simulating || !pageId || !testCommentText.trim()}
                     onClick={runSandboxSimulation}
                     className="cp-btn-indigo min-h-[44px] shrink-0 cursor-pointer px-5 py-2 text-sm"
                   >

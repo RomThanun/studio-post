@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { getSupabaseAdminClient } from '@/backend/db/supabase';
 import { getServerEnv } from '@/lib/security/env';
@@ -319,9 +320,41 @@ export async function uploadValidatedMedia(params: {
     };
   }
 
-  // 3. Local development fallback (stores inside public/uploads safely with basename guard)
-  const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads');
+  // 3. Fallback when Supabase Storage / R2 is not configured yet
   const safeBase = path.basename(filename);
+
+  // On Vercel serverless, `process.cwd()` is read-only. For images <= 2 MB, inline data URI
+  // works reliably across serverless instances; otherwise store inside writable os.tmpdir().
+  if (process.env.VERCEL === '1') {
+    if (params.validated.mediaType === 'image' && params.buffer.length <= 2 * 1024 * 1024) {
+      const dataUrl = `data:${params.validated.mimeType};base64,${params.buffer.toString('base64')}`;
+      return {
+        filename: safeBase,
+        storagePath: `inline/${safeBase}`,
+        url: dataUrl,
+        thumbUrl: dataUrl,
+      };
+    }
+
+    const tmpRoot = path.resolve(os.tmpdir(), 'studiopost-uploads');
+    const fullTmpDest = path.resolve(tmpRoot, safeBase);
+    if (!fullTmpDest.startsWith(tmpRoot + path.sep)) {
+      throw new Error('Blocked unsafe upload destination path.');
+    }
+    await fs.mkdir(tmpRoot, { recursive: true });
+    await fs.writeFile(fullTmpDest, params.buffer);
+
+    const tmpUrl = `/api/media/file/${encodeURIComponent(safeBase)}`;
+    return {
+      filename: safeBase,
+      storagePath: `tmp/${safeBase}`,
+      url: tmpUrl,
+      thumbUrl: params.validated.mediaType === 'image' ? tmpUrl : null,
+    };
+  }
+
+  // Local development fallback (stores inside public/uploads safely with basename guard)
+  const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads');
   const fullDest = path.resolve(uploadsRoot, safeBase);
   if (!fullDest.startsWith(uploadsRoot + path.sep)) {
     throw new Error('Blocked unsafe upload destination path.');

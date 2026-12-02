@@ -152,7 +152,7 @@ export function DashboardHome() {
             </div>
           </div>
           <Link
-            href="/accounts"
+            href="/accounts/connect"
             className="cp-btn-facebook min-h-[44px] shrink-0 px-5 py-2.5 text-sm"
           >
             <FacebookMark className="h-4 w-4" />
@@ -258,7 +258,7 @@ export function DashboardHome() {
           </div>
 
           <Link
-            href="/accounts"
+            href={pages.length === 0 ? '/accounts/connect' : '/accounts'}
             className={`${pages.length === 0 ? 'cp-btn-facebook' : 'cp-btn-secondary'} mt-4 min-h-[44px] w-full px-4 py-2 text-xs`}
           >
             <span>{pages.length === 0 ? 'ភ្ជាប់គណនី Facebook ឥឡូវនេះ' : 'គ្រប់គ្រងគណនី'}</span>

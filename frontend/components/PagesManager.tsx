@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -40,7 +41,6 @@ const STATUS_META: Record<PageStatus, { label: string; dotClass: string; badgeCl
 
 export function PagesManager() {
   const [pages, setPages] = useState<ClientPage[]>([]);
-  const [metaConfigured, setMetaConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'info' | 'success' | 'error'; text: string } | null>(
@@ -54,7 +54,6 @@ export function PagesManager() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Failed to load pages');
       setPages(data.pages ?? []);
-      setMetaConfigured(Boolean(data.metaConfigured));
     } catch (err) {
       setNotice({
         type: 'error',
@@ -84,14 +83,6 @@ export function PagesManager() {
   }, [loadPages]);
 
   const handleReconnect = async (pageId?: string) => {
-    if (!metaConfigured) {
-      setNotice({
-        type: 'info',
-        text: 'Meta App មិនទាន់បានកំណត់នៅឡើយទេ — សូមបញ្ចូល META_APP_ID និង META_APP_SECRET ក្នុង .env.local ជាមុនសិន។',
-      });
-      return;
-    }
-
     setBusyId(pageId ?? 'all');
     try {
       const res = await fetch('/api/pages', {
@@ -176,13 +167,13 @@ export function PagesManager() {
               <RefreshCw className={`h-4 w-4 ${busyId === 'all' ? 'animate-spin' : ''}`} />
               Refresh All
             </button>
-            <a
-              href="/api/auth/facebook/start"
+            <Link
+              href="/accounts/connect"
               className="cp-btn-primary min-h-[44px] px-4 py-2.5 text-sm"
             >
               <ExternalLink className="h-4 w-4" />
               Connect Facebook · ភ្ជាប់ Facebook
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -307,13 +298,13 @@ export function PagesManager() {
           <p className="mt-1 text-xs text-[var(--cp-text-secondary)]">
             Click below to connect your Facebook Pages safely with Facebook Login.
           </p>
-          <a
-            href="/api/auth/facebook/start"
+          <Link
+            href="/accounts/connect"
             className="cp-btn-primary mt-5 min-h-[44px] px-5 py-2.5 text-sm"
           >
             <ExternalLink className="h-4 w-4" />
             Connect with Facebook
-          </a>
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

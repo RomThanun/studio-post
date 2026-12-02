@@ -1,9 +1,14 @@
 import crypto from 'node:crypto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { encryptToken } from '@/lib/security/crypto';
 import { signSessionToken, verifySessionToken } from '@/lib/security/auth';
 import { verifyEdgeSessionCookie } from '@/lib/security/edge-session';
+import { connectFacebookTokenSchema } from '@/lib/security/validation';
+import {
+  buildFacebookOAuthUrl,
+  inspectDirectFacebookToken,
+} from '@/backend/services/meta-graph';
 import {
   authenticateLocalUser,
   createLocalAuthUser,
@@ -181,7 +186,7 @@ describe('Real Auth, Tenant Isolation & All-Pages Backend Workflows', () => {
       status: 'connected',
     });
 
-    // Without META_APP_ID configured, publish records real failure reason (NEVER fakes a Meta post ID!)
+    // When Meta Graph API rejects a token, publish records the real Meta error (NEVER fakes a Meta post ID!)
     const draft = await createPostWithTargets({
       userId: reg.user.id,
       postType: 'text',
@@ -194,14 +199,45 @@ describe('Real Auth, Tenant Isolation & All-Pages Backend Workflows', () => {
       status: 'draft',
     });
 
-    const pubResult = await executePostPublish({
-      userId: reg.user.id,
-      postId: draft.id,
-      retryFailedOnly: false,
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          error: {
+            message: 'Invalid OAuth access token - Cannot parse access token',
+            type: 'OAuthException',
+            code: 190,
+          },
+        }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    try {
+      const pubResult = await executePostPublish({
+        userId: reg.user.id,
+        postId: draft.id,
+        retryFailedOnly: false,
+      });
+      expect(pubResult.publishedCount).toBe(0);
+      expect(pubResult.failedCount).toBe(1);
+      expect(pubResult.outcomes[0]?.errorMessage).toContain('Invalid OAuth access token');
+      // Code 190 also cleanly marks the Page status as expired so UI prompts reconnect
+      expect((await listUserPages(reg.user.id))[0]?.status).toBe('expired');
+    } finally {
+      fetchSpy.mockRestore();
+    }
+
+    // Reconnect page cleanly before testing Auto-Reply Sandbox
+    await upsertUserPage({
+      id: pageId,
+      user_id: reg.user.id,
+      page_id: '1049201920999',
+      name: 'Angkor Coffee KH',
+      category: 'Coffee Shop',
+      page_token_enc: encPage.ciphertext,
+      token_iv: encPage.iv,
+      token_tag: encPage.tag,
+      status: 'connected',
     });
-    expect(pubResult.publishedCount).toBe(0);
-    expect(pubResult.failedCount).toBe(1);
-    expect(pubResult.outcomes[0]?.errorMessage).toContain('META_APP_ID');
 
     // Scheduling, Pause, Resume, Cancel persistence
     const futureIso = new Date(Date.now() + 3_600_000).toISOString();
@@ -316,6 +352,107 @@ describe('Real Auth, Tenant Isolation & All-Pages Backend Workflows', () => {
       else process.env.TOKEN_ENCRYPTION_KEY = prevKey;
       if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
       else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl;
+    }
+  });
+
+  it('validates Facebook Connect Hub token input, preserves dynamic OAuth redirectUri, and inspects User & Page Graph tokens', async () => {
+    // 1. Dynamic live origin redirectUri preserved in OAuth dialog URL
+    const oauthUrl = buildFacebookOAuthUrl(
+      'csrf_state_123',
+      'https://studio-post-z1wh.vercel.app/api/auth/facebook/callback'
+    );
+    const parsedOAuth = new URL(oauthUrl);
+    expect(parsedOAuth.searchParams.get('redirect_uri')).toBe(
+      'https://studio-post-z1wh.vercel.app/api/auth/facebook/callback'
+    );
+    expect(parsedOAuth.searchParams.get('state')).toBe('csrf_state_123');
+
+    // 2. Direct token Zod validation rejects empty, short, or whitespace-containing tokens
+    expect(connectFacebookTokenSchema.safeParse({ accessToken: 'short' }).success).toBe(false);
+    expect(
+      connectFacebookTokenSchema.safeParse({ accessToken: 'EAAG1234567890 invalid space' }).success
+    ).toBe(false);
+    expect(
+      connectFacebookTokenSchema.safeParse({
+        accessToken: 'EAAGm0PX4ZCpsBA1234567890ValidGraphTokenExample',
+      }).success
+    ).toBe(true);
+
+    // 3. Direct User Access Token inspection discovers profile + managed Pages
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: 'fb_u_1', name: 'Thanun Rom' }), { status: 200 })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: [
+              { permission: 'pages_show_list', status: 'granted' },
+              { permission: 'pages_manage_posts', status: 'granted' },
+            ],
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: [
+              {
+                id: 'fb_page_101',
+                name: 'Studio Post Official',
+                category: 'Software',
+                access_token: 'EAAG_PAGE_TOKEN_101',
+                tasks: ['MANAGE', 'CREATE_CONTENT'],
+              },
+            ],
+          }),
+          { status: 200 }
+        )
+      )
+      // 4. Direct single Page Access Token inspection (when /me/permissions is rejected for Page nodes)
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: 'fb_page_202', name: 'Phnom Penh Boutique' }), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { message: '(#100) Edge permissions not supported on Page', code: 100 },
+          }),
+          { status: 400 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 'fb_page_202',
+            name: 'Phnom Penh Boutique',
+            category: 'Clothing Store',
+          }),
+          { status: 200 }
+        )
+      );
+
+    try {
+      const userRes = await inspectDirectFacebookToken('EAAG_USER_TOKEN_EXAMPLE_1234567890');
+      expect(userRes.kind).toBe('user');
+      if (userRes.kind === 'user') {
+        expect(userRes.fbUserName).toBe('Thanun Rom');
+        expect(userRes.pages).toHaveLength(1);
+        expect(userRes.pages[0]?.id).toBe('fb_page_101');
+      }
+
+      const pageRes = await inspectDirectFacebookToken('EAAG_PAGE_TOKEN_EXAMPLE_1234567890');
+      expect(pageRes.kind).toBe('page');
+      if (pageRes.kind === 'page') {
+        expect(pageRes.page.id).toBe('fb_page_202');
+        expect(pageRes.page.category).toBe('Clothing Store');
+      }
+    } finally {
+      fetchSpy.mockRestore();
     }
   });
 });

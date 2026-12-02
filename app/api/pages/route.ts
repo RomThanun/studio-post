@@ -13,6 +13,7 @@ import { toPublicMetaConnection, toPublicPage } from '@/backend/db/types';
 import { recordAuditLog } from '@/backend/services/audit';
 import {
   fetchManagedPages,
+  inspectDirectFacebookToken,
   isMetaConfigured,
   MetaGraphError,
 } from '@/backend/services/meta-graph';
@@ -51,17 +52,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const ip = getClientIp(req);
 
-  if (!isMetaConfigured()) {
-    return NextResponse.json(
-      {
-        error:
-          'Meta App មិនទាន់បានកំណត់នៅឡើយទេ។ សូមបញ្ចូល META_APP_ID និង META_APP_SECRET ក្នុង .env.local ដើម្បីភ្ជាប់ Facebook។',
-        code: 'META_NOT_CONFIGURED',
-      },
-      { status: 400 }
-    );
-  }
-
   const [connections, existingPages] = await Promise.all([
     listUserMetaConnections(auth.session.sub),
     listUserPages(auth.session.sub),
@@ -70,8 +60,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (connections.length === 0) {
     return NextResponse.json(
       {
-        error: 'មិនទាន់មានគណនី Facebook ភ្ជាប់នៅឡើយទេ។ សូមចុច "បន្តជាមួយ Facebook" ជាមុនសិន។',
-        redirectUrl: '/api/auth/facebook/start',
+        error: 'មិនទាន់មានគណនី Facebook ភ្ជាប់នៅឡើយទេ។ សូមភ្ជាប់គណនី Facebook ជាមុនសិន។',
+        redirectUrl: '/accounts/connect',
       },
       { status: 400 }
     );
@@ -82,7 +72,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   for (const conn of connections) {
     try {
-      const userAccessToken = decryptToken(
+      const storedAccessToken = decryptToken(
         {
           ciphertext: conn.access_token_enc,
           iv: conn.token_iv,
@@ -91,8 +81,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         { aad: auth.session.sub }
       );
 
-      const managedPages = await fetchManagedPages(userAccessToken);
-      for (const fbPage of managedPages) {
+      const isSinglePageConn =
+        conn.fb_user_id.startsWith('page_') ||
+        (Array.isArray(conn.scopes_json) && conn.scopes_json.includes('page_access_token'));
+
+      const managedPages = isSinglePageConn
+        ? (() => {
+            return inspectDirectFacebookToken(storedAccessToken).then((res) =>
+              res.kind === 'page' ? [res.page] : res.pages
+            );
+          })()
+        : fetchManagedPages(storedAccessToken);
+
+      for (const fbPage of await managedPages) {
         const pageUuid = existingByFbId.get(fbPage.id) ?? crypto.randomUUID();
         existingByFbId.set(fbPage.id, pageUuid);
 
@@ -122,7 +123,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           {
             error:
               'Token Facebook បានផុតកំណត់។ សូមភ្ជាប់គណនី Facebook ឡើងវិញ · Facebook token expired. Please reconnect.',
-            redirectUrl: '/api/auth/facebook/start',
+            redirectUrl: '/accounts/connect',
           },
           { status: 401 }
         );
@@ -149,6 +150,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     synced: syncedCount,
     pages: updatedPages.map(toPublicPage),
     metaConnections: updatedConns.map(toPublicMetaConnection),
-    metaConfigured: true,
+    metaConfigured: isMetaConfigured(),
   });
 }

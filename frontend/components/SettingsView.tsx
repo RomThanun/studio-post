@@ -424,19 +424,28 @@ export function SettingsView() {
 
               {/* Technical Security & Meta Scopes Card */}
               <div className="cp-card rounded-2xl p-6">
-                <div className="flex items-center gap-3">
-                  <span className="cp-icon-emerald flex h-9 w-9 items-center justify-center rounded-xl">
-                    <ShieldCheck className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h2 className="cp-heading text-base">សុវត្ថិភាព និង Meta OAuth Scopes</h2>
-                    <p className="text-xs text-[var(--cp-text-muted)]">
-                      {me?.runtimeMode.supabaseConfigured
-                        ? 'Supabase PostgreSQL (RLS Active)'
-                        : 'Local Scrypt Store'}{' '}
-                      · {me?.runtimeMode.metaConfigured ? 'Meta OAuth Live' : 'Meta Keys Pending'}
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="cp-icon-emerald flex h-9 w-9 items-center justify-center rounded-xl">
+                      <ShieldCheck className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <h2 className="cp-heading text-base">សុវត្ថិភាព និង Meta OAuth Scopes</h2>
+                      <p className="text-xs text-[var(--cp-text-muted)]">
+                        {me?.runtimeMode.supabaseConfigured
+                          ? 'Supabase PostgreSQL (RLS Active)'
+                          : 'Preview Memory Store (Set Supabase in Vercel)'}{' '}
+                        · {me?.runtimeMode.metaConfigured ? 'Meta OAuth Live' : 'Ready for Direct Token / OAuth'}
+                      </p>
+                    </div>
                   </div>
+                  <Link
+                    href="/accounts/connect"
+                    className="cp-btn-secondary min-h-[36px] px-3.5 py-1.5 text-xs"
+                  >
+                    <span>មជ្ឈមណ្ឌលភ្ជាប់ Facebook</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
 
                 <ul className="mt-4 grid grid-cols-1 gap-2 text-xs text-[var(--cp-text-secondary)] sm:grid-cols-2">

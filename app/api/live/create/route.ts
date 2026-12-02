@@ -6,7 +6,6 @@ import { decryptToken } from '@/lib/security/crypto';
 import { getPageForUser, updatePageStatus } from '@/backend/db/repository';
 import {
   createFacebookLiveVideo,
-  isMetaConfigured,
   MetaGraphError,
 } from '@/backend/services/meta-graph';
 import { recordAuditLog } from '@/backend/services/audit';
@@ -30,17 +29,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json(
       { error: 'រកមិនឃើញ Page ឬគ្មានសិទ្ធិប្រើប្រាស់ · Page not found or access denied.' },
       { status: 404 }
-    );
-  }
-
-  if (!isMetaConfigured()) {
-    return NextResponse.json(
-      {
-        error:
-          'Meta App មិនទាន់បានកំណត់នៅឡើយទេ។ សូមបញ្ចូល META_APP_ID និង META_APP_SECRET ក្នុង .env.local ដើម្បីបង្កើត Live Stream ពិតលើ Facebook។',
-        code: 'META_NOT_CONFIGURED',
-      },
-      { status: 400 }
     );
   }
 

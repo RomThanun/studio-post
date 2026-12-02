@@ -173,3 +173,15 @@ export const simulateCommentWebhookSchema = z.object({
   message: z.string().min(1).max(2_000),
   postRef: z.string().min(1).max(128).default('demo_post_1001'),
 });
+
+export const connectFacebookTokenSchema = z.object({
+  accessToken: z
+    .string()
+    .trim()
+    .min(20, 'សូមបញ្ចូល Meta Graph API Access Token ត្រឹមត្រូវ · Please paste a valid Meta Graph API Access Token')
+    .max(2_048, 'Access token is too long')
+    .refine(
+      (val) => !/\s/.test(val),
+      'Access Token មិនអាចមានចន្លោះទទេទេ · Access token must not contain spaces'
+    ),
+});

@@ -17,6 +17,7 @@ import {
   Headphones,
   Home,
   Image as ImageIcon,
+  KeyRound,
   Layers,
   LogOut,
   Menu,
@@ -44,6 +45,7 @@ type NavLabelKey =
   | 'navComposer'
   | 'navScheduled'
   | 'navAccounts'
+  | 'navConnectFacebook'
   | 'navPeImage'
   | 'navSharePost'
   | 'navLive'
@@ -75,6 +77,12 @@ const MAIN_MENU: SidebarNavItem[] = [
     iconClass: 'cp-icon-facebook',
     icon: Home,
     isFacebook: true,
+  },
+  {
+    href: '/accounts/connect',
+    labelKey: 'navConnectFacebook',
+    iconClass: 'cp-icon-purple',
+    icon: KeyRound,
   },
 ];
 
@@ -200,10 +208,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const currentPageMeta = useMemo(() => {
     if (pathname === '/') return MAIN_MENU[0]!;
     if (pathname === '/pages') return MAIN_MENU[3]!;
+    const exact = allNavItems.find((item) => item.href === pathname);
+    if (exact) return exact;
     return (
-      allNavItems.find(
-        (item) => item.href !== '/' && (pathname === item.href || pathname.startsWith(`${item.href}/`))
-      ) ?? MAIN_MENU[0]!
+      allNavItems
+        .filter((item) => item.href !== '/' && pathname.startsWith(`${item.href}/`))
+        .sort((a, b) => b.href.length - a.href.length)[0] ?? MAIN_MENU[0]!
     );
   }, [pathname, allNavItems]);
 
@@ -237,7 +247,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   const isActiveHref = (href: string) => {
     if (href === '/') return pathname === '/';
-    if (href === '/accounts' && pathname === '/pages') return true;
+    if (href === '/accounts') return pathname === '/accounts' || pathname === '/pages';
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -767,7 +777,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             borderTop: '1px solid var(--cp-border)',
           }}
         >
-          {MAIN_MENU.map((item) => {
+          {MAIN_MENU.slice(0, 4).map((item) => {
             const active = isActiveHref(item.href);
             const Icon = item.icon;
             return (

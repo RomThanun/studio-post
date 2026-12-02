@@ -19,17 +19,14 @@ export async function GET(): Promise<NextResponse> {
   const auth = await requireAuthenticatedUser();
   if (!auth.ok) return auth.response;
 
-  if (!isMetaConfigured()) {
-    return NextResponse.json({ adAccounts: [], metaConfigured: false });
-  }
-
   const connections = await listUserMetaConnections(auth.session.sub);
   if (connections.length === 0) {
-    return NextResponse.json({ adAccounts: [], metaConfigured: true });
+    return NextResponse.json({ adAccounts: [], metaConfigured: isMetaConfigured() });
   }
 
   const adAccounts: ManagedAdAccount[] = [];
   for (const conn of connections) {
+    if (conn.fb_user_id.startsWith('page_')) continue;
     try {
       const userAccessToken = decryptToken(
         {
@@ -46,5 +43,5 @@ export async function GET(): Promise<NextResponse> {
     }
   }
 
-  return NextResponse.json({ adAccounts, metaConfigured: true });
+  return NextResponse.json({ adAccounts, metaConfigured: isMetaConfigured() });
 }

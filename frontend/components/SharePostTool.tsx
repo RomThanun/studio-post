@@ -208,7 +208,7 @@ export function SharePostTool() {
               ) : (
                 <div className="cp-surface-subtle flex items-center justify-between rounded-xl px-3.5 py-3 text-xs text-[var(--cp-text-muted)]">
                   <span>មិនទាន់មានគណនី Facebook ភ្ជាប់ទេ</span>
-                  <Link href="/accounts" className="font-semibold text-[var(--cp-primary)] hover:underline">
+                  <Link href="/accounts/connect" className="font-semibold text-[var(--cp-primary)] hover:underline">
                     ភ្ជាប់ឥឡូវនេះ
                   </Link>
                 </div>
@@ -383,7 +383,7 @@ export function SharePostTool() {
                 <div className="cp-surface-subtle rounded-xl border-dashed p-8 text-center text-xs text-[var(--cp-text-muted)]">
                   មិនទាន់មាន Page ភ្ជាប់ទេ —{' '}
                   <Link
-                    href="/accounts"
+                    href="/accounts/connect"
                     className="font-semibold text-[var(--cp-primary)] hover:underline"
                   >
                     ភ្ជាប់គណនី Facebook ឥឡូវនេះ

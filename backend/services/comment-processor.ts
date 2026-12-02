@@ -10,7 +10,7 @@ import {
 } from '@/backend/db/repository';
 import { decryptToken, hashAuthorId } from '@/lib/security/crypto';
 import { evaluateCommentForAutoReply } from './rule-engine';
-import { isMetaConfigured, postFacebookComment } from './meta-graph';
+import { postFacebookComment } from './meta-graph';
 import { sendTelegramAlert } from './telegram';
 import { recordAuditLog } from './audit';
 
@@ -240,10 +240,6 @@ export async function processIncomingCommentEvent(
     const renderedReply = decision.matchedRule.reply_text
       .replace(/\{\{page_name\}\}/g, page.name)
       .replace(/\{\{user_name\}\}/g, 'បង');
-
-    if (!isMetaConfigured()) {
-      throw new Error('Meta App credentials are not configured; cannot post live comment reply.');
-    }
 
     await postFacebookComment({
       targetObjectId: event.commentId,

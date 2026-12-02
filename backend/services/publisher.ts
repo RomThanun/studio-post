@@ -9,7 +9,6 @@ import {
 import type { PageRow, PostWithTargets } from '@/backend/db/types';
 import { decryptToken } from '@/lib/security/crypto';
 import {
-  isMetaConfigured,
   MetaGraphError,
   postFacebookComment,
   publishToFacebookPage,
@@ -141,12 +140,6 @@ export async function executePostPublish(params: {
     try {
       // Decrypt Page Access Token strictly in memory ONLY inside this scope
       const pageAccessToken = decryptPageTokenInMemory(page);
-
-      if (!isMetaConfigured()) {
-        throw new Error(
-          'Meta App មិនទាន់បានកំណត់នៅឡើយទេ (META_APP_ID / META_APP_SECRET)។ សូមកំណត់ Meta Developer keys ក្នុង .env.local ដើម្បីផុសពិតទៅកាន់ Facebook។'
-        );
-      }
 
       const res = await publishToFacebookPage({
         fbPageId: page.page_id,

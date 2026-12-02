@@ -256,7 +256,7 @@ export function PeImageTool() {
               {pages.length === 0 ? (
                 <div className="cp-surface-subtle col-span-full rounded-xl border-dashed p-4 text-center text-xs text-[var(--cp-text-muted)]">
                   មិនទាន់មាន Page ភ្ជាប់ទេ —{' '}
-                  <Link href="/accounts" className="font-semibold text-[var(--cp-primary)] hover:underline">
+                  <Link href="/accounts/connect" className="font-semibold text-[var(--cp-primary)] hover:underline">
                     ភ្ជាប់គណនី Facebook ឥឡូវនេះ
                   </Link>
                 </div>

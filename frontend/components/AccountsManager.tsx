@@ -72,7 +72,7 @@ export function AccountsManager() {
     } else if (params.get('oauth_error') === 'meta_not_configured') {
       setNotice({
         type: 'info',
-        text: 'Meta App មិនទាន់បានកំណត់នៅឡើយទេ — សូមបញ្ចូល META_APP_ID និង META_APP_SECRET ក្នុង .env.local ដើម្បីភ្ជាប់គណនី Facebook ផ្ទាល់។',
+        text: 'Meta OAuth App មិនទាន់បានកំណត់នៅឡើយទេ — ចុច "ភ្ជាប់គណនី Facebook" ដើម្បីភ្ជាប់តាម Access Token ឬមើលការកំណត់ Meta App ។',
       });
     } else if (params.get('oauth_error')) {
       setNotice({
@@ -83,25 +83,7 @@ export function AccountsManager() {
     void loadAll();
   }, [loadAll]);
 
-  const handleConnectFacebook = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!metaConfigured) {
-      e.preventDefault();
-      setNotice({
-        type: 'info',
-        text: 'Meta App មិនទាន់បានកំណត់នៅឡើយទេ — សូមបញ្ចូល META_APP_ID, META_APP_SECRET និង META_OAUTH_REDIRECT_URI ក្នុង .env.local ដើម្បីភ្ជាប់ Facebook ផ្ទាល់។',
-      });
-    }
-  };
-
   const handleRefresh = async (pageId?: string) => {
-    if (!metaConfigured) {
-      setNotice({
-        type: 'info',
-        text: 'Meta App មិនទាន់បានកំណត់នៅឡើយទេ — សូមបញ្ចូល META_APP_ID និង META_APP_SECRET ក្នុង .env.local ជាមុនសិន។',
-      });
-      return;
-    }
-
     setBusyId(pageId ?? 'all');
     setNotice(null);
     try {
@@ -202,14 +184,13 @@ export function AccountsManager() {
           </div>
         </div>
 
-        <a
-          href="/api/auth/facebook/start"
-          onClick={handleConnectFacebook}
+        <Link
+          href="/accounts/connect"
           className="cp-btn-facebook min-h-[42px] px-5 py-2 text-sm"
         >
           <FacebookMark className="h-4 w-4" />
           <span>ភ្ជាប់គណនី Facebook</span>
-        </a>
+        </Link>
       </div>
 
       {/* Slim Status Bar matching video */}
@@ -330,26 +311,25 @@ export function AccountsManager() {
           </div>
           <h3 className="cp-heading mt-4 text-lg">អ្នកមិនទាន់ភ្ជាប់គណនីទេ</h3>
           <Link
-            href="/contact"
+            href="/accounts/connect"
             className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--cp-text-muted)] transition hover:text-[var(--cp-text)]"
           >
             <HelpCircle className="h-3.5 w-3.5" />
             <span>Help · របៀបភ្ជាប់គណនី</span>
           </Link>
 
-          <a
-            href="/api/auth/facebook/start"
-            onClick={handleConnectFacebook}
+          <Link
+            href="/accounts/connect"
             className="cp-btn-primary mt-5 min-h-[44px] px-6 py-2.5 text-sm"
           >
             <Plus className="h-4 w-4" />
             <span>ភ្ជាប់ Facebook</span>
-          </a>
+          </Link>
 
           {!metaConfigured && (
             <p className="mt-4 max-w-md text-[11px] text-[var(--cp-text-muted)]">
-              ចំណាំ: សូមកំណត់ <code>META_APP_ID</code> និង <code>META_APP_SECRET</code> ក្នុង{' '}
-              <code>.env.local</code> ដើម្បីបើកការភ្ជាប់ Facebook ផ្ទាល់។
+              ចុចប៊ូតុងខាងលើដើម្បីភ្ជាប់តាម Meta Graph API Access Token ភ្លាមៗ ឬកំណត់{' '}
+              <code>META_APP_ID</code> ក្នុង Vercel Environment Variables។
             </p>
           )}
         </div>
@@ -484,14 +464,13 @@ export function AccountsManager() {
 
                       <div className="mt-4 flex items-center gap-2">
                         {!isConnected ? (
-                          <a
-                            href="/api/auth/facebook/start"
-                            onClick={handleConnectFacebook}
+                          <Link
+                            href="/accounts/connect"
                             className="cp-btn-primary min-h-[40px] w-full px-3 py-2 text-xs"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
                             <span>ភ្ជាប់ឡើងវិញ</span>
-                          </a>
+                          </Link>
                         ) : (
                           <>
                             <button

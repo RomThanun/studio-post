@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -30,26 +31,38 @@ export async function GET(
     return NextResponse.json({ error: 'Invalid media filename.' }, { status: 400 });
   }
 
-  const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads');
-  const fullPath = path.resolve(uploadsRoot, safeBase);
-  if (!fullPath.startsWith(uploadsRoot + path.sep)) {
-    return NextResponse.json({ error: 'Invalid file path.' }, { status: 400 });
+  const candidateRoots = [
+    path.resolve(process.cwd(), 'public', 'uploads'),
+    path.resolve(os.tmpdir(), 'studiopost-uploads'),
+  ];
+
+  let data: Buffer | null = null;
+  for (const root of candidateRoots) {
+    const fullPath = path.resolve(root, safeBase);
+    if (!fullPath.startsWith(root + path.sep)) {
+      return NextResponse.json({ error: 'Invalid file path.' }, { status: 400 });
+    }
+    try {
+      data = await fs.readFile(fullPath);
+      break;
+    } catch {
+      // Try next root
+    }
   }
 
-  try {
-    const data = await fs.readFile(fullPath);
-    const ext = safeBase.split('.').pop()?.toLowerCase() ?? 'jpg';
-    const contentType = MIME_BY_EXT[ext] ?? 'application/octet-stream';
-
-    return new NextResponse(new Uint8Array(data), {
-      status: 200,
-      headers: {
-        'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
-  } catch {
+  if (!data) {
     return NextResponse.json({ error: 'Media file not found.' }, { status: 404 });
   }
+
+  const ext = safeBase.split('.').pop()?.toLowerCase() ?? 'jpg';
+  const contentType = MIME_BY_EXT[ext] ?? 'application/octet-stream';
+
+  return new NextResponse(new Uint8Array(data), {
+    status: 200,
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
 }

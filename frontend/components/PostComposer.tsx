@@ -545,7 +545,7 @@ export function PostComposer() {
                 </span>
               ) : (
                 <Link
-                  href="/accounts"
+                  href="/accounts/connect"
                   className="cp-badge-amber inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold hover:underline"
                 >
                   ភ្ជាប់ Facebook →
@@ -578,7 +578,7 @@ export function PostComposer() {
                 <div className="cp-surface-subtle flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-xs text-[var(--cp-text-muted)]">
                   <span>មិនទាន់មានគណនី Facebook ភ្ជាប់នៅឡើយទេ</span>
                   <Link
-                    href="/accounts"
+                    href="/accounts/connect"
                     className="font-semibold text-[var(--cp-primary)] hover:underline"
                   >
                     ភ្ជាប់ឥឡូវនេះ
@@ -1012,7 +1012,7 @@ export function PostComposer() {
                     មិនទាន់មាន Facebook Page សម្រាប់ជ្រើសរើសទេ
                   </p>
                   <Link
-                    href="/accounts"
+                    href="/accounts/connect"
                     className="cp-btn-facebook mt-3 min-h-[38px] px-4 py-1.5 text-xs"
                   >
                     ភ្ជាប់គណនី Facebook ឥឡូវនេះ

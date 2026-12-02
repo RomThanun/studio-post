@@ -81,11 +81,11 @@ export function isMetaConfigured(): boolean {
 /**
  * Builds the official Meta OAuth 2.0 Authorization URL with exact required scopes.
  */
-export function buildFacebookOAuthUrl(state: string): string {
+export function buildFacebookOAuthUrl(state: string, redirectUri?: string): string {
   const env = getServerEnv();
   const url = new URL(`https://www.facebook.com/${env.metaGraphVersion}/dialog/oauth`);
   url.searchParams.set('client_id', env.metaAppId);
-  url.searchParams.set('redirect_uri', env.metaOAuthRedirectUri);
+  url.searchParams.set('redirect_uri', redirectUri || env.metaOAuthRedirectUri);
   url.searchParams.set('state', state);
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('scope', REQUIRED_META_SCOPES.join(','));
@@ -147,13 +147,14 @@ async function metaFetch<T>(
  * Step 2a: Exchange OAuth authorization code for a short-lived user access token.
  */
 export async function exchangeCodeForShortLivedToken(
-  code: string
+  code: string,
+  redirectUri?: string
 ): Promise<{ access_token: string; expires_in?: number }> {
   const env = getServerEnv();
   const url = new URL(`${graphBaseUrl()}/oauth/access_token`);
   url.searchParams.set('client_id', env.metaAppId);
   url.searchParams.set('client_secret', env.metaAppSecret);
-  url.searchParams.set('redirect_uri', env.metaOAuthRedirectUri);
+  url.searchParams.set('redirect_uri', redirectUri || env.metaOAuthRedirectUri);
   url.searchParams.set('code', code);
 
   const { data } = await metaFetch<{ access_token: string; expires_in?: number }>(url.toString());
@@ -512,4 +513,86 @@ export async function deleteFacebookPost(params: {
     method: 'DELETE',
   });
   return { success: Boolean(data.success ?? true) };
+}
+
+export type DirectTokenInspectionResult =
+  | {
+      kind: 'user';
+      fbUserId: string;
+      fbUserName: string;
+      grantedScopes: string[];
+      pages: ManagedFacebookPage[];
+    }
+  | {
+      kind: 'page';
+      page: ManagedFacebookPage;
+    };
+
+/**
+ * Verifies an official Meta Graph API Access Token (either User Access Token or Page Access Token)
+ * directly against Meta Graph API without ever accepting Facebook passwords.
+ */
+export async function inspectDirectFacebookToken(
+  accessToken: string
+): Promise<DirectTokenInspectionResult> {
+  const base = graphBaseUrl();
+
+  // Step 1: Call `/me?fields=id,name` (valid on both User and Page tokens)
+  const meUrl = new URL(`${base}/me`);
+  meUrl.searchParams.set('fields', 'id,name');
+  meUrl.searchParams.set('access_token', accessToken);
+
+  const { data: me } = await metaFetch<{ id: string; name: string }>(meUrl.toString());
+
+  // Step 2: Try `/me/permissions` (only succeeds for User Access Tokens)
+  try {
+    const permUrl = new URL(`${base}/me/permissions`);
+    permUrl.searchParams.set('access_token', accessToken);
+    const { data: perms } = await metaFetch<{
+      data?: Array<{ permission: string; status: string }>;
+    }>(permUrl.toString());
+
+    const grantedScopes = (perms.data ?? [])
+      .filter((p) => p.status === 'granted')
+      .map((p) => p.permission);
+
+    const pages = await fetchManagedPages(accessToken);
+    return {
+      kind: 'user',
+      fbUserId: me.id,
+      fbUserName: me.name,
+      grantedScopes,
+      pages,
+    };
+  } catch (err) {
+    // Re-throw genuine auth errors (expired/revoked token); otherwise treat as a Page Access Token
+    if (err instanceof MetaGraphError && err.code === 190) {
+      throw err;
+    }
+
+    let category = 'Facebook Page';
+    try {
+      const pageUrl = new URL(`${base}/${encodeURIComponent(me.id)}`);
+      pageUrl.searchParams.set('fields', 'id,name,category');
+      pageUrl.searchParams.set('access_token', accessToken);
+      const { data: pageInfo } = await metaFetch<{ id: string; name: string; category?: string }>(
+        pageUrl.toString()
+      );
+      if (pageInfo.category) {
+        category = pageInfo.category;
+      }
+    } catch {
+      // Keep fallback category label
+    }
+
+    return {
+      kind: 'page',
+      page: {
+        id: me.id,
+        name: me.name,
+        category,
+        access_token: accessToken,
+      },
+    };
+  }
 }

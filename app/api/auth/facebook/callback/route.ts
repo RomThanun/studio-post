@@ -49,7 +49,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const oauthError = searchParams.get('error');
   if (oauthError) {
     const failRedirect = NextResponse.redirect(
-      `${baseUrl}/accounts?oauth_error=${encodeURIComponent(oauthError)}`
+      `${baseUrl}/accounts/connect?oauth_error=${encodeURIComponent(oauthError)}`
     );
     clearOAuthStateCookie(failRedirect);
     return failRedirect;
@@ -71,15 +71,18 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   if (!code || !isMetaConfigured()) {
     const failRedirect = NextResponse.redirect(
-      `${baseUrl}/accounts?oauth_error=meta_not_configured`
+      `${baseUrl}/accounts/connect?oauth_error=meta_not_configured`
     );
     clearOAuthStateCookie(failRedirect);
     return failRedirect;
   }
 
+  const redirectUri =
+    process.env.META_OAUTH_REDIRECT_URI?.trim() || `${baseUrl}/api/auth/facebook/callback`;
+
   try {
     // 1. Exchange authorization code for short-lived token
-    const shortLived = await exchangeCodeForShortLivedToken(code);
+    const shortLived = await exchangeCodeForShortLivedToken(code, redirectUri);
 
     // 2. Immediately exchange for long-lived user access token (~60 days)
     const longLived = await exchangeForLongLivedToken(shortLived.access_token);
@@ -160,7 +163,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'OAuth exchange failed';
     const failRedirect = NextResponse.redirect(
-      `${baseUrl}/accounts?oauth_error=${encodeURIComponent(message.slice(0, 140))}`
+      `${baseUrl}/accounts/connect?oauth_error=${encodeURIComponent(message.slice(0, 140))}`
     );
     clearOAuthStateCookie(failRedirect);
     return failRedirect;

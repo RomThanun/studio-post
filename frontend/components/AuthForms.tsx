@@ -29,8 +29,8 @@ function getOAuthErrorMessage(code: string | null, lang: 'km' | 'en'): string | 
   if (!code) return null;
   if (code === 'google_not_configured') {
     return lang === 'km'
-      ? 'Google Login ទាមទារការកំណត់ Supabase Auth ក្នុង .env.local ជាមុនសិន។ សូមប្រើអ៊ីមែល និងពាក្យសម្ងាត់!'
-      : 'Google Login requires Supabase Auth configuration in .env.local. Please sign in with email and password.';
+      ? 'Google Login ទាមទារការកំណត់ Supabase Auth ក្នុង Vercel Environment Variables (ឬ .env.local) ជាមុនសិន។ សូមប្រើអ៊ីមែល និងពាក្យសម្ងាត់!'
+      : 'Google Login requires Supabase Auth in Vercel Environment Variables (or .env.local). Please sign in with email and password.';
   }
   if (code === 'google_oauth_failed' || code === 'oauth_callback_failed') {
     return lang === 'km'
